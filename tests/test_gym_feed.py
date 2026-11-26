@@ -25,6 +25,8 @@ class GymFeedTests(unittest.IsolatedAsyncioTestCase):
 
     async def asyncSetUp(self):
         await test_gym_screens.GymScreenTests.asyncSetUp(self)
+        # D78: a server added after 0036 starts with feeding off; these cases feed with it on.
+        await self.conn.execute("UPDATE guilds SET gym_feeding=1 WHERE guild_id='g'")
         self.rules = load_table('battle')['rules']
         self.dep = (await self.deploy(self.gym))['deployment']
         await self.berries(3)
