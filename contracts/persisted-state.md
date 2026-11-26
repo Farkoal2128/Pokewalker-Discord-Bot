@@ -902,6 +902,7 @@ on every guild row that already exists, so only servers added later start off.
 services.gyms `feeding_allowed(conn, guild_id)` reads it (false for a missing guild). `feed`
 returns `disabled`, changing nothing, while it is 0; it checks after session ownership,
 exclusion and receipt replay. Stored `heal_x10` is never changed by the setting.
+Tests: tests/test_gym_feeding_setting.py and the schema regressions (test_arena_schema, test_trading_schema). There is no down-migration; rollback needs the pre-deploy backup.
 
 ## D62b gym defender feeding (migration 0021)
 `gym_deployments` gains `heal_x10 INTEGER NOT NULL DEFAULT 0` (0..7, tenths of the battle-HP factor)
