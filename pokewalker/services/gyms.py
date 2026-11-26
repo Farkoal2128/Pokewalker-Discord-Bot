@@ -31,6 +31,13 @@ async def legendary_defenders_allowed(conn, guild_id):
     return bool(row and row[0])
 
 
+async def feeding_allowed(conn, guild_id):
+    """D78: whether this server lets holders feed gym defenders (off for servers added after 0036)."""
+    async with conn.execute('SELECT gym_feeding FROM guilds WHERE guild_id=?', (guild_id,)) as cursor:
+        row = await cursor.fetchone()
+    return bool(row and row[0])
+
+
 def blocked_defender(identity, allowed):
     return not allowed and (identity['is_legendary'] or identity['is_mythical'])
 
@@ -221,6 +228,8 @@ async def feed(conn, session, gym_id, expected_deployment_id, now, rules):
         receipt = await cursor.fetchone()
     if receipt is not None:
         return json.loads(receipt['result']) if receipt['profile_id'] == pid else {'status': 'stale'}
+    if not await feeding_allowed(conn, guild_id):  # D78: after replay, so an earlier press still replays
+        return {'status': 'disabled'}
     async with conn.execute('SELECT * FROM gym_deployments WHERE gym_id=? AND guild_id=? AND ended_at IS NULL',
                             (gym_id, guild_id)) as cursor:
         deployment = await cursor.fetchone()

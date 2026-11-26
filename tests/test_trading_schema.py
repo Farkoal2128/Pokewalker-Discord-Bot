@@ -85,6 +85,8 @@ class TradingSchemaTests(unittest.IsolatedAsyncioTestCase):
                 profile = after['profiles'][0]
                 # Later migrations may add guild settings; D63's starts off for existing servers.
                 self.assertEqual(after['guilds'][0].pop('gym_legendary_defenders', 0), 0)
+                # D78 keeps gym feeding on for servers that existed before 0036.
+                self.assertEqual(after['guilds'][0].pop('gym_feeding', 'missing'), 1)
                 self.assertEqual(after['guilds'][0].pop('arena_enabled', 'missing'), 1)
                 # D64's Shiny Charm switch starts on (0) for existing players.
                 self.assertEqual(profile.pop('shiny_charm_off', 0), 0)
