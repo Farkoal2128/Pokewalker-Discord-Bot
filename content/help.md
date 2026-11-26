@@ -40,7 +40,7 @@ Buy evolution items in Bag for 500 Stardust each, or use Buy & evolve on a missi
 
 <!-- page -->
 
-**Gym defenders.** Deploy an eligible Pokémon, Recall it, or use Rewards to add unpaid full hours to your Inbox; recalling forfeits the survivor roll. A defender loses 0.1× battle HP each hour; Feed Razz Berry restores 0.5×, up to 2.0×, once every 10 minutes.
+**Gym defenders.** Deploy an eligible Pokémon, Recall it, or use Rewards to add unpaid full hours to your Inbox; recalling forfeits the survivor roll. A defender loses 0.1× battle HP each hour; Feed Razz Berry restores 0.5×, up to 2.0×, once every 10 minutes. Feeding works only where the server's admins have turned it on.
 
 **Gym battles.** Pick one attacker, choose Clear only or claiming the gym with it, then Start; results and Battle log are private. You can battle again 5 minutes after your last battle.
 
@@ -106,7 +106,7 @@ EX boosts arm for your next new run only. A run already in progress does not get
 **`/walker-admin`** (needs Manage Server)
 - `channels add|add-all|remove|list`: choose the walking channels where words count.
 - `trade-channels add|add-all|remove|list`: choose the channels where members can trade.
-- `gyms create|remove|list|legendary`: manage this server's gyms; legendary on or off allows or blocks Legendary and Mythical defenders (blocked by default).
+- `gyms create|remove|list|legendary|feeding`: manage this server's gyms; legendary on or off allows or blocks Legendary and Mythical defenders (blocked by default); feeding on or off allows or blocks Razz Berry feeding of defenders (off for new servers).
 - `arena on|off <reason>`: enable or disable new Arena runs in this server.
 - `raids on|off <channel>`: turn raids (World Legendary spawns and EX-Raids) on in a text channel, or off.
 - `force-raid <reason>`: spawn a World Legendary in the raid channel now (once per 24 hours per server).
