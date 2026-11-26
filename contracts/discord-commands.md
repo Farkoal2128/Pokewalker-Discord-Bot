@@ -1243,6 +1243,16 @@ Manage Server, guild only, reason required. Writes `guilds.gym_legendary_defende
 naming the current state. The private gym screens mark Legendary/Mythical Pokémon as unable to
 defend and omit them as claim options only while the setting is off.
 
+## C5: D78 `/walker-admin gyms feeding on|off reason`
+Manage Server, guild only, reason required (empty says "A reason is required."). The writer
+rechecks the actor, inserts a missing guild, writes `guilds.gym_feeding` and a
+`gym_feeding_on|off` mod_audit row atomically, then replies "Gym berry feeding is now on in
+this server." or "Gym berry feeding is now off in this server.". `gyms list` adds a line
+`Berry feeding: on|off`. While off, the holder's gym view omits **Feed Razz Berry** and a
+`gym_feed` press re-renders the gym view with the notice "Gym feeding is turned off in this
+server.", spending nothing. Additive command metadata; deployment needs a command sync.
+Tests: test_gym_feeding_setting, test_admin_channels.
+
 ## C5: Arena `/walker-admin arena on|off reason` (ARENA-14)
 
 AR-35 and AR-35a add this direct walker-admin subcommand, with required on/off

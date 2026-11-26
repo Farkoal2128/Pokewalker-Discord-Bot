@@ -100,6 +100,8 @@ class GymScreenTests(unittest.IsolatedAsyncioTestCase):
     async def test_view_buttons_by_state_empty_mine_other(self):
         self.assertEqual(self.labels(await self.view()), {'Deploy', 'Back'})
         await self.deploy(self.gym)
+        # D78: a server added after 0036 starts with feeding off; the holder sees Feed only while it is on.
+        await self.conn.execute("UPDATE guilds SET gym_feeding=1 WHERE guild_id='g'")
         self.assertEqual(self.labels(await self.view()), {'Feed Razz Berry', 'Recall', 'Rewards', 'Back'})
         pid = await self.profile('neighbor', 'g')
         self.session.update(profile_id=pid, user_id='neighbor')
