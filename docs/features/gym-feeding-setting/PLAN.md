@@ -109,7 +109,7 @@ Build rows are `seam` (PIPELINE.md:13: persisted state and migrations; slash com
 | 1 | G-A · G-P plan approval, Home, delivery scope | 🚦 | — | — | ✅ owner approved 2026-11-26; local-only, G-P inapplicable |
 | 2 | GF-1 migration 0036 and the service refusal (§5) | build | seam | S | ✅ done · 1860d36 · GO review r1 |
 | 3 | GF-2 admin command, gym view, help (§5) | build | seam | M | ✅ done · 17e9dd8 · GO review r1 |
-| 4 | G-F final: integration GO, one exact-tree full `test_cmd`, then the owner's delivery choices | 🚦 | — | — | pending |
+| 4 | G-F final: integration GO, one exact-tree full `test_cmd`, then the owner's delivery choices | 🚦 | — | — | ✅ integration GO review r1 on 47a523e; Tests: tree 423ebddf170070c859672f2bb92f3d6a6ec8a5f2 test_cmd PASS; delivery: local-only per G-A (push, main merge, deploy, command sync, smoke held for owner) |
 
 ## 5. Briefs
 
