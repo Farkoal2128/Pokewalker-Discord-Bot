@@ -8,9 +8,11 @@ from unittest.mock import patch
 
 from content.balance import load_table
 from pokewalker import db
+from pokewalker.bot.walker import _Refused
 import test_db
 import test_gym_feed
 import test_gym_screens
+import test_gyms
 
 HOUR = 3600
 
@@ -124,6 +126,114 @@ class FeedingServiceTests(unittest.IsolatedAsyncioTestCase):
         await self.conn.execute("INSERT INTO restrictions(guild_id,user_id,excluded) VALUES ('g','u',1)")
         self.assertEqual(await self.feed(6 * HOUR), {'status': 'excluded'})
         self.assertEqual(await self.snapshot(), before)
+
+
+class FeedingScreenTests(unittest.IsolatedAsyncioTestCase):
+    scalar = test_gym_screens.GymScreenTests.scalar
+    profile = test_gym_screens.GymScreenTests.profile
+    pokemon = test_gym_screens.GymScreenTests.pokemon
+    rows = test_gym_screens.GymScreenTests.rows
+    snapshot = test_gym_screens.GymScreenTests.snapshot
+    create = test_gym_screens.GymScreenTests.create
+    deploy = test_gym_screens.GymScreenTests.deploy
+    gyms = test_gym_screens.GymScreenTests.gyms
+    click = test_gym_screens.GymScreenTests.click
+    selected = test_gym_screens.GymScreenTests.selected
+    view = test_gym_screens.GymScreenTests.view
+    labels = staticmethod(test_gym_screens.GymScreenTests.labels)
+    berries = test_gym_feed.GymFeedTests.berries
+    switch = FeedingServiceTests.switch
+
+    async def asyncSetUp(self):
+        # Guild 'g' is created after every migration ran, so feeding starts off there (D78).
+        await test_gym_screens.GymScreenTests.asyncSetUp(self)
+        await self.deploy(self.gym)
+        await self.berries(3)
+
+    async def test_holder_view_shows_feed_only_while_on(self):
+        self.assertEqual(self.labels(await self.view()), {'Recall', 'Rewards', 'Back'})
+        await self.switch(1)
+        self.assertEqual(self.labels(await self.view()), {'Feed Razz Berry', 'Recall', 'Rewards', 'Back'})
+
+    async def test_feed_press_while_off_shows_notice_and_spends_nothing(self):
+        await self.switch(1)
+        self.now += 4 * HOUR
+        self.assertIn('Feed Razz Berry', self.labels(await self.view()))
+        await self.switch(0)
+        before = await self.snapshot()
+        try:
+            shown = await self.click('gym_feed')
+        except _Refused as error:
+            self.fail(f'A gym_feed press while feeding is off was refused instead of re-rendered: {error}')
+        self.assertIn('Gym feeding is turned off in this server.', shown['embed'].description)
+        self.assertEqual(self.labels(shown), {'Recall', 'Rewards', 'Back'})
+        self.assertEqual(await self.snapshot(), before)
+
+
+class FeedingAdminTests(unittest.IsolatedAsyncioTestCase):
+    scalar = test_gyms.GymTests.scalar
+    profile = test_gyms.GymTests.profile
+    pokemon = test_gyms.GymTests.pokemon
+    rows = test_gyms.GymTests.rows
+    snapshot = test_gyms.GymTests.snapshot
+    create = test_gyms.GymTests.create
+    deploy = test_gyms.GymTests.deploy
+    gyms = test_gyms.GymTests.gyms
+    admin = test_gyms.GymTests.admin
+    admin_invoke = test_gyms.GymTests.admin_invoke
+
+    async def asyncSetUp(self):
+        await test_gyms.GymTests.asyncSetUp(self)
+        self.admin()
+
+    def command(self):
+        command = self.admin_group.get_command('gyms').get_command('feeding')
+        self.assertIsNotNone(command, 'D78 /walker-admin gyms feeding is absent')
+        return command
+
+    async def guild_state(self):
+        return {'guilds': await self.rows('SELECT * FROM guilds ORDER BY guild_id'),
+                'mod_audit': await self.rows('SELECT * FROM mod_audit ORDER BY rowid')}
+
+    async def test_feeding_command_sets_audits_and_lists(self):
+        self.assertEqual((await self.admin_invoke('list')).splitlines()[-1], 'Berry feeding: off')
+        self.command()
+        self.assertEqual(await self.admin_invoke('feeding', on='on', reason='  event week  '),
+                         'Gym berry feeding is now on in this server.')
+        self.assertEqual(await self.scalar("SELECT gym_feeding FROM guilds WHERE guild_id='g'"), 1)
+        self.assertEqual((await self.admin_invoke('list')).splitlines()[-1], 'Berry feeding: on')
+        self.assertEqual(await self.admin_invoke('feeding', on='off', reason='back to normal'),
+                         'Gym berry feeding is now off in this server.')
+        self.assertEqual(await self.scalar("SELECT gym_feeding FROM guilds WHERE guild_id='g'"), 0)
+        self.assertEqual((await self.admin_invoke('list')).splitlines()[-1], 'Berry feeding: off')
+        audit = await self.rows('SELECT guild_id,actor_id,target_kind,target_id,action,reason,created_at '
+                                'FROM mod_audit ORDER BY rowid')
+        self.assertEqual(audit, [dict(guild_id='g', actor_id='u', target_kind='guild', target_id='g',
+                                      action=action, reason=reason, created_at=1000)
+                                 for action, reason in (('gym_feeding_on', 'event week'),
+                                                        ('gym_feeding_off', 'back to normal'))])
+        self.assertEqual(await self.scalar("SELECT gym_legendary_defenders FROM guilds WHERE guild_id='g'"), 0)
+
+    async def test_feeding_command_refusals_change_nothing(self):
+        self.command()
+        before = await self.guild_state()
+        self.assertEqual(await self.admin_invoke('feeding', on='on', reason='   '), 'A reason is required.')
+        self.interaction.user.guild_permissions.manage_guild = False
+        self.assertIn('Manage Server', await self.admin_invoke('feeding', on='on', reason='x'))
+        self.assertEqual(await self.guild_state(), before)
+
+    async def test_feeding_command_creates_a_missing_guild_row(self):
+        self.command()
+        await self.conn.execute("UPDATE guilds SET gym_feeding=1 WHERE guild_id='h'")
+        others = await self.rows('SELECT * FROM guilds ORDER BY guild_id')
+        self.interaction.guild_id = 'fresh'
+        self.assertEqual(await self.rows("SELECT * FROM guilds WHERE guild_id='fresh'"), [])
+        self.assertEqual(await self.admin_invoke('feeding', on='on', reason='first day'),
+                         'Gym berry feeding is now on in this server.')
+        self.assertEqual(await self.scalar("SELECT gym_feeding FROM guilds WHERE guild_id='fresh'"), 1)
+        self.assertEqual(await self.rows('SELECT guild_id,action,reason FROM mod_audit'),
+                         [{'guild_id': 'fresh', 'action': 'gym_feeding_on', 'reason': 'first day'}])
+        self.assertEqual(await self.rows("SELECT * FROM guilds WHERE guild_id!='fresh' ORDER BY guild_id"), others)
 
 
 if __name__ == '__main__':

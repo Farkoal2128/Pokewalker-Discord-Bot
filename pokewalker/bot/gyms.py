@@ -50,8 +50,10 @@ def render_view(state):
                 + f"\nHP {state['hp']} · battle HP {state['battle_hp']} · held {state['hours']} h"
                 + f"\nWeakening: battle HP ×{state['factor']:.1f} · Time left: {state['left']} h"
                 + f"\nHolder <@{dep['user_id']}>")
-        actions = ([('Feed Razz Berry', 'gym_feed'), ('Recall', 'gym_recall'), ('Rewards', 'gym_rewards')]
-                   if state['mine'] else [('Battle', 'gym_battle')])
+        actions = [('Battle', 'gym_battle')]
+        if state['mine']:
+            feed = [('Feed Razz Berry', 'gym_feed')] if state.get('feeding') else []  # D78: a missing flag is off
+            actions = [*feed, ('Recall', 'gym_recall'), ('Rewards', 'gym_rewards')]
     if state.get('notice'):
         text += '\n' + state['notice']
     embed = discord.Embed(title=state['gym']['name'], description=text)
@@ -200,6 +202,8 @@ def handlers(walker):
                          left=f"{max(0, (dep['ends_at'] - now) / 3600):.2f}".rstrip('0').rstrip('.'),
                          mine=dep['profile_id'] == session['profile_id'])
             state['battle_hp'] = defender_hp(state['hp'], hours, dep['heal_x10'])
+            if state['mine']:
+                state['feeding'] = await service.feeding_allowed(conn, session['guild_id'])  # D78
         return state
 
     def reason(pokemon, identity, profile, arena_team, attacking=False, legendary_ok=False):
@@ -399,7 +403,8 @@ def handlers(walker):
                           'full': lambda: 'Your defender is already at full battle HP (×2.0).',
                           'cooldown': lambda: f"You can feed once every {wait} minutes; "
                                               f"next in {-(-result['remaining'] // 60):.0f} min.",
-                          'missing': lambda: 'You have no Razz Berry.'}.get(result['status'])
+                          'missing': lambda: 'You have no Razz Berry.',
+                          'disabled': lambda: 'Gym feeding is turned off in this server.'}.get(result['status'])
                 if notice is None:
                     raise _Refused(CHANGED)
                 notice = notice()

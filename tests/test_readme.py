@@ -41,7 +41,7 @@ class ReadmeTests(IsolatedAsyncioTestCase):
     def test_approved_text_verbatim(self):
         content = Path('content/help.md').read_bytes()
         self.assertEqual(hashlib.sha256(content).hexdigest(),
-                         '4b1fc5703ee702b0f9b7498c1394858eef997ceb2fa1a6b2bfc11a16639ac465')
+                         '951dadc85afd46c85f79d702d243c80ee50757160d8845512528590066290612')
 
     def test_help_describes_ex_raids(self):
         pages = self.pages()
@@ -176,7 +176,7 @@ class ReadmeTests(IsolatedAsyncioTestCase):
         self.assertIn('**`/walker-admin`** (needs Manage Server)', page)
         self.assertIn('**`/walker-mod`** (needs Moderate Members)', page)
         self.assertNotRegex(page, r'(?<![\w-])/admin\b')
-        self.assertEqual(len(documented), 27)  # ARENA-14 arena; member-prune prune
+        self.assertEqual(len(documented), 28)  # ARENA-14 arena; member-prune prune; D78 gyms feeding
         listed = {span.split()[0] for line in page.splitlines() if line.startswith('- ')
                   for span in re.findall(r'`([^`]+)`', line)}
         self.assertEqual(listed, children)
