@@ -1,6 +1,6 @@
 # Plan: gym-feeding-setting — per-server gym berry feeding switch (D78)
 
-**Status:** approved 2026-11-26 (owner, G-A: plan as written, D1 reading, D5a/D5b wording, §3.3 test_cmd; Home feat/d78-gym-feeding-toggle; delivery local commits only, no push/merge/deploy/sync)
+**Status:** ✅ implemented + closed (2026-11-26); integrated into local main by owner request; push, host deploy (applies 0036), global command sync and live smoke deferred to the owner
 **Review:** 2026-11-26 ponytail-review round 1 (Opus, independent of the Fable 5.2 author): must=0 should=1 nit=3; all four applied (D5b into GF-2, GF-1 tests trimmed, D3 flag read only for the holder)
 **Home:** feat/d78-gym-feeding-toggle · none
 **Inputs:** requirement `docs/features/pokewalker-bot/README.md:715-727` (D78, owner request 2026-11-26) · contracts `contracts/discord-commands.md:1246-1254` and `contracts/persisted-state.md:899-904` (all three uncommitted on Home: `git diff main --stat`) · [PIPELINE.md](../../../PIPELINE.md) · `AGENTS.md` · `rules/*.md` · sibling D63 (`tests/test_gym_legendary_setting.py`)
