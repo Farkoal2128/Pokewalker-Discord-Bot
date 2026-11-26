@@ -712,6 +712,20 @@ you've caught a pokemon", and chose to bring it back.
   nothing. The result stays open without Share, so Done (or Send for research) still closes
   it. A full-storage result shows no Share: the player sends or upgrades first.
 
+### Gym berry feeding setting (D78, owner request 2026-11-26)
+
+The owner asked for a server admin command that turns gym berry feeding on or off, with
+feeding off for every newly added server and existing servers kept as they are.
+
+- **D78: Per-server feeding setting.** Members with Manage Server use
+  `/walker-admin gyms feeding on|off reason` (audited like other gym admin commands). A server
+  added from now on starts with feeding **off**; servers that existed before this change keep
+  feeding **on** until an admin turns it off. While it is off, the holder's gym view shows no
+  **Feed Razz Berry** button and a feed press (for example from an older view) is refused with
+  "Gym feeding is turned off in this server." and spends nothing. Feed already done stays:
+  turning it off does not undo a defender's healed battle HP. D62b is otherwise unchanged.
+- `/walker-admin gyms list` shows the current setting.
+
 ## Platform constraints
 
 - Reading message text needs the privileged Message Content intent. Discord reviews

@@ -896,6 +896,13 @@ owned). Encounter generation (stepping, Companion Mirror and raid join) passes
 `deploy` refuses `legendary_or_mythical` and `battle` refuses such a nominee as `invalid` only
 while it is 0. Existing deployments are never ended by a change.
 
+## D78 gym feeding setting (migration 0036)
+`guilds` gains `gym_feeding INTEGER NOT NULL DEFAULT 0` (0 or 1); the migration sets it to 1
+on every guild row that already exists, so only servers added later start off.
+services.gyms `feeding_allowed(conn, guild_id)` reads it (false for a missing guild). `feed`
+returns `disabled`, changing nothing, while it is 0; it checks after session ownership,
+exclusion and receipt replay. Stored `heal_x10` is never changed by the setting.
+
 ## D62b gym defender feeding (migration 0021)
 `gym_deployments` gains `heal_x10 INTEGER NOT NULL DEFAULT 0` (0..7, tenths of the battle-HP factor)
 and nullable `last_fed_at`. `feed(conn,session,gym_id,expected_deployment_id,now,rules)` in
